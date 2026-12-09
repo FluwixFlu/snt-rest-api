@@ -1,6 +1,8 @@
 // Тест-кейсы REST API «СНТ». Из этого файла собирается Postman-коллекция
 // (build-collection.js) и выполняется автоматический прогон (run-tests.js).
 // Переменные в фигурных скобках {{...}} подставляются из ответов предыдущих запросов.
+// Пароль администратора не хранится в репозитории: {{admin_password}} задаётся
+// переменной окружения SNT_ADMIN_PASSWORD (run-tests.js) или переменной коллекции в Postman.
 
 const USER = {first_name: 'Виктория', last_name: 'Садовая', phone: '89111234567', document_number: '4015123456', password: 'Sad2025'};
 const USER2 = {first_name: 'Пётр', last_name: 'Соседов', phone: '+79219876543', document_number: '4016654321', password: 'Sosed2025'};
@@ -17,7 +19,7 @@ module.exports = [
   {folder: 'Пользователи', name: 'Вход второго садовода', method: 'POST', path: '/login', role: 'Гость',
     json: {phone: USER2.phone, password: USER2.password}, expect: 200, save: {user2_token: 'data.token'}},
   {folder: 'Пользователи', name: 'Вход администратора — успешно', method: 'POST', path: '/login', role: 'Гость',
-    json: {phone: '89990000000', password: 'Admin123'}, expect: 200, save: {admin_token: 'data.token'}},
+    json: {phone: '89990000000', password: '{{admin_password}}'}, expect: 200, save: {admin_token: 'data.token'}},
   {folder: 'Пользователи', name: 'Вход — неверный пароль', method: 'POST', path: '/login', role: 'Гость',
     json: {phone: USER.phone, password: 'wrong123'}, expect: 401},
   {folder: 'Пользователи', name: 'Вход — пустые поля', method: 'POST', path: '/login', role: 'Гость', json: {}, expect: 422},

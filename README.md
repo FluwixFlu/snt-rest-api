@@ -35,7 +35,9 @@ postman/        коллекции Postman, тест-кейсы и скрипт 
 3. Указать параметры БД в `config/db.php`.
 4. Проверить: `GET /api/categories` возвращает список категорий.
 
-Учётная запись администратора после импорта: телефон `89990000000`, пароль `Admin123`.
+Учётная запись администратора после импорта: телефон `89990000000`, пароль передаётся администратору лично (в репозитории не хранится).
+
+Для автопрогона тестов пароль администратора задаётся переменной окружения `SNT_ADMIN_PASSWORD`, в Postman — переменной коллекции `admin_password`.
 
 ## Тестирование
 
@@ -43,4 +45,4 @@ postman/        коллекции Postman, тест-кейсы и скрипт 
 `postman/SNT-run.postman_collection.json` (сценарий для Collection Runner).
 Для запросов с файлами нужны `postman/files/photo.png` (любое PNG-изображение) и `postman/files/document.txt`.
 
-Автопрогон без Postman (Node.js 18+): `node postman/run-tests.js`.
+Автопрогон без Postman (Node.js 18+): `SNT_ADMIN_PASSWORD=... node postman/run-tests.js`.

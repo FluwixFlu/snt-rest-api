@@ -75,6 +75,8 @@ $config = [
             'enableStrictParsing' => true,
             'showScriptName' => false,
             'rules' => [
+                // Корень API — описание сервиса
+                'GET ' => 'site/index',
                 // Пользователи
                 'POST register' => 'user/create',
                 'POST login' => 'user/login',

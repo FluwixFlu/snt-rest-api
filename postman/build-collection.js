@@ -71,6 +71,7 @@ const collection = {
   item: Object.entries(folders).map(([name, item]) => ({name, item})),
   variable: [
     {key: 'host', value: HOST},
+    {key: 'admin_password', value: process.env.SNT_ADMIN_PASSWORD || ''},
     {key: 'admin_token', value: ''},
     {key: 'user_token', value: ''},
     {key: 'user2_token', value: ''},

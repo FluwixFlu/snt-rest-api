@@ -320,7 +320,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"phone\": \"89990000000\",\n  \"password\": \"Admin123\"\n}",
+          "raw": "{\n  \"phone\": \"89990000000\",\n  \"password\": \"{{admin_password}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -3333,6 +3333,10 @@
     {
       "key": "host",
       "value": "http://k-kizima.xn--80ahdri7a.site/api"
+    },
+    {
+      "key": "admin_password",
+      "value": ""
     },
     {
       "key": "admin_token",

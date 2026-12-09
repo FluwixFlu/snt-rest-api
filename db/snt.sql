@@ -112,8 +112,8 @@ CREATE TABLE `appeal` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Начальные данные
--- Администратор (председатель правления): телефон 89990000000, пароль Admin123
+-- Администратор (председатель правления): телефон 89990000000 (пароль передаётся администратору лично)
 INSERT INTO `user` (`first_name`,`last_name`,`phone`,`document_number`,`password`,`role`) VALUES
-('Анна','Председателева','89990000000','4000000000','$2y$13$RAqZnhysR2G/VimihsO7vOZ6bf2BS.lpjvP.A8ea4yOVXbM0maLlW','admin');
+('Анна','Председателева','89990000000','4000000000','$2y$13$k5X.e44RdEbHeCLTnbzePugRnzxvEHTeueKMKTx12p5RZ0GYnwUqm','admin');
 
 INSERT INTO `category` (`name`) VALUES ('Новости'),('Собрания'),('Ремонтные работы'),('Объявления');

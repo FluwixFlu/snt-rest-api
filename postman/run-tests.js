@@ -5,10 +5,14 @@ const path = require('path');
 const cases = require('./cases');
 
 const HOST = process.argv[2] || 'http://k-kizima.xn--80ahdri7a.site/api';
-const vars = {};
+const vars = {admin_password: process.env.SNT_ADMIN_PASSWORD || ''};
+if (!vars.admin_password) console.log('Внимание: не задана переменная окружения SNT_ADMIN_PASSWORD — вход администратора не пройдёт.');
 
 const subst = s => typeof s === 'string' ? s.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? '') : s;
 const deep = o => JSON.parse(JSON.stringify(o), (k, v) => subst(v));
+// В отчёт пароль администратора не попадает: он заменяется звёздочками.
+const mask = o => JSON.parse(JSON.stringify(o), (k, v) => typeof v === 'string'
+  ? v.replace(/\{\{(\w+)\}\}/g, (_, n) => n === 'admin_password' ? '********' : (vars[n] ?? '')) : v);
 const pick = (obj, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], obj);
 
 (async () => {
@@ -38,8 +42,8 @@ const pick = (obj, p) => p.split('.').reduce((a, k) => a == null ? a : a[k], obj
       if (res.status === c.expect && json) vars[name] = pick(json, p);
     }
     const ok = res.status === c.expect;
-    results.push({...c, url: url.replace(HOST, '{host}'), sentJson: c.json ? deep(c.json) : undefined,
-      sentForm: c.form ? deep(c.form) : undefined, status: res.status, response: json ?? text, ok});
+    results.push({...c, url: url.replace(HOST, '{host}'), sentJson: c.json ? mask(c.json) : undefined,
+      sentForm: c.form ? mask(c.form) : undefined, status: res.status, response: json ?? text, ok});
     console.log(`${ok ? 'OK  ' : 'FAIL'} ${res.status} (ожид. ${c.expect}) ${c.method} ${c.path} — ${c.name}`);
     if (!ok) console.log('     ', text.slice(0, 400));
   }
