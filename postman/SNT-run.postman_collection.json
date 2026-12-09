@@ -1,0 +1,3350 @@
+{
+  "info": {
+    "name": "REST API СНТ — сценарий прогона",
+    "description": "Тестирование REST API «Садовое некоммерческое товарищество (СНТ)». Запросы выполняются последовательно (Run collection): идентификаторы и токены сохраняются в переменные коллекции. Перед прогоном база данных должна быть восстановлена из db/snt.sql. Файлы для загрузки находятся в папке postman/files.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Регистрация — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/register",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Виктория\",\n  \"last_name\": \"Садовая\",\n  \"phone\": \"89111234567\",\n  \"document_number\": \"4015123456\",\n  \"password\": \"Sad2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Регистрация второго садовода",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/register",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Пётр\",\n  \"last_name\": \"Соседов\",\n  \"phone\": \"+79219876543\",\n  \"document_number\": \"4016654321\",\n  \"password\": \"Sosed2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Регистрация — ошибка валидации",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/register",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Ivan1\",\n  \"last_name\": \"\",\n  \"phone\": \"123\",\n  \"document_number\": \"12ab\",\n  \"password\": \"abc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Регистрация — телефон уже занят",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/register",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "register"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Виктория\",\n  \"last_name\": \"Садовая\",\n  \"phone\": \"89111234567\",\n  \"document_number\": \"4015123456\",\n  \"password\": \"Sad2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Вход садовода — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"user_token\", pm.response.json().data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"89111234567\",\n  \"password\": \"Sad2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Вход второго садовода",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"user2_token\", pm.response.json().data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"+79219876543\",\n  \"password\": \"Sosed2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Вход администратора — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"admin_token\", pm.response.json().data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"89990000000\",\n  \"password\": \"Admin123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Вход — неверный пароль",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 401\", function () { pm.expect(pm.response.json().error.code).to.eql(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"89111234567\",\n  \"password\": \"wrong123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Вход — пустые поля",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/login",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Профиль — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"user_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Профиль — без токена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 401\", function () { pm.expect(pm.response.json().error.code).to.eql(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Профиль второго садовода",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"user2_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user2_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Загрузка фото профиля — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile/photo",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile",
+            "photo"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": "files/photo.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Загрузка фото — недопустимый формат",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile/photo",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile",
+            "photo"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": "files/document.txt"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Загрузка фото — файл не передан",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile/photo",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile",
+            "photo"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Список пользователей — администратор",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/users?search=Сад",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "Сад"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Список пользователей — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/users",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "users"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Назначение роли — неверное значение",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/users/{{user2_id}}/role",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "users",
+            "{{user2_id}}",
+            "role"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"role\": \"king\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Добавление участка — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"plot_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/plots",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": \"15\",\n  \"area\": 6,\n  \"cadastral_number\": \"47:07:0123456:15\",\n  \"user_id\": \"{{user_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Добавление участка второго садовода",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"plot2_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/plots",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": \"16\",\n  \"area\": 8.5,\n  \"user_id\": \"{{user2_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Добавление участка — ошибка валидации",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/plots",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": \"15\",\n  \"area\": -1,\n  \"cadastral_number\": \"abc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Добавление участка — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/plots",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"number\": \"99\",\n  \"area\": 6\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Мои участки — садовод",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/plots",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Просмотр чужого участка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/plots/{{plot2_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots",
+            "{{plot2_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Просмотр несуществующего участка",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 404\", function () { pm.expect(pm.response.json().error.code).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/plots/99999",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots",
+            "99999"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Изменение участка — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/plots/{{plot_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots",
+            "{{plot_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"area\": 6.2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Участки — без токена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 401\", function () { pm.expect(pm.response.json().error.code).to.eql(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/plots",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Список категорий — гость",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/categories",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "categories"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание категории — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"category_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/categories",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "categories"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Субботники\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание категории — дубликат",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/categories",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "categories"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Субботники\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание категории — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/categories",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "categories"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Моя категория\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание новости с изображением — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"post_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "category_id",
+              "value": "{{category_id}}",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Субботник 20 апреля",
+              "type": "text"
+            },
+            {
+              "key": "text",
+              "value": "Приглашаем всех садоводов на уборку территории товарищества в 10:00.",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": "files/photo.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание новости — ошибка валидации",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "category_id",
+              "value": "9999",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": "files/document.txt"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание новости — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "category_id",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Тест",
+              "type": "text"
+            },
+            {
+              "key": "text",
+              "value": "Тест",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание новости — без токена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 401\", function () { pm.expect(pm.response.json().error.code).to.eql(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "category_id",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Тест",
+              "type": "text"
+            },
+            {
+              "key": "text",
+              "value": "Тест",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Лента новостей — гость",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts?limit=10&offset=0",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "offset",
+              "value": "0"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Новости по категории и поиску",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts?category_id={{category_id}}&search=уборк&sort=new",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts"
+          ],
+          "query": [
+            {
+              "key": "category_id",
+              "value": "{{category_id}}"
+            },
+            {
+              "key": "search",
+              "value": "уборк"
+            },
+            {
+              "key": "sort",
+              "value": "new"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Просмотр новости",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts/{{post_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts",
+            "{{post_id}}"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Просмотр несуществующей новости",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 404\", function () { pm.expect(pm.response.json().error.code).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts/99999",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts",
+            "99999"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Изменение новости — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts/{{post_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts",
+            "{{post_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Субботник переносится на 27 апреля",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление категории с публикациями",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/categories/{{category_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "categories",
+            "{{category_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Начисление взноса — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"payment_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/payments",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plot_id\": \"{{plot_id}}\",\n  \"type\": \"membership\",\n  \"amount\": 4500,\n  \"period\": \"2025-05\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Начисление взноса — ошибка валидации",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/payments",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plot_id\": 99999,\n  \"type\": \"gift\",\n  \"amount\": 0,\n  \"period\": \"2025-13\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Начисление взноса — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/payments",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plot_id\": \"{{plot_id}}\",\n  \"type\": \"membership\",\n  \"amount\": 1,\n  \"period\": \"2025-05\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Мои взносы и задолженность",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments?status=new",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "new"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Оплата чужого взноса",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments/{{payment_id}}/pay",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments",
+            "{{payment_id}}",
+            "pay"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user2_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Оплата взноса — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments/{{payment_id}}/pay",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments",
+            "{{payment_id}}",
+            "pay"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Повторная оплата взноса",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments/{{payment_id}}/pay",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments",
+            "{{payment_id}}",
+            "pay"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Подтверждение оплаты — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments/{{payment_id}}/confirm",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments",
+            "{{payment_id}}",
+            "confirm"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Подтверждение оплаты — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments/{{payment_id}}/confirm",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments",
+            "{{payment_id}}",
+            "confirm"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Передача показаний — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/readings",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "readings"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plot_id\": \"{{plot_id}}\",\n  \"value\": 1520.5,\n  \"reading_date\": \"2025-05-25\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Передача показаний — меньше предыдущих",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/readings",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "readings"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plot_id\": \"{{plot_id}}\",\n  \"value\": 1000,\n  \"reading_date\": \"31.05.2025\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Передача показаний по чужому участку",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/readings",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "readings"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plot_id\": \"{{plot2_id}}\",\n  \"value\": 10,\n  \"reading_date\": \"2025-05-25\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "История показаний",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/readings",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "readings"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание обращения с файлом — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"appeal_id\", pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Не работает фонарь",
+              "type": "text"
+            },
+            {
+              "key": "text",
+              "value": "На 3-й линии у участка 15 не горит уличный фонарь.",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "files/photo.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание обращения — ошибка валидации",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "files/document.txt"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Создание обращения — без токена",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 401\", function () { pm.expect(pm.response.json().error.code).to.eql(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "title",
+              "value": "Тест",
+              "type": "text"
+            },
+            {
+              "key": "text",
+              "value": "Тест",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Просмотр чужого обращения",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals/{{appeal_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals",
+            "{{appeal_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user2_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Закрытие обращения без ответа",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 422\", function () { pm.expect(pm.response.json().error.code).to.eql(422); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/appeals/{{appeal_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals",
+            "{{appeal_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"closed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ответ на обращение — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/appeals/{{appeal_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals",
+            "{{appeal_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_work\",\n  \"answer\": \"Заявка передана электрику, срок — 3 дня.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление обращения в работе — садовод",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals/{{appeal_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals",
+            "{{appeal_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Список обращений — администратор",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals?status=in_work",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals"
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "in_work"
+            }
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление обращения с файлом — администратор",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/appeals/{{appeal_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "appeals",
+            "{{appeal_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление новости с изображением",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts/{{post_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts",
+            "{{post_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление новости — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/posts/1",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "posts",
+            "1"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление категории — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/categories/{{category_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "categories",
+            "{{category_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление начисления — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/payments/{{payment_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "payments",
+            "{{payment_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление участка — садовод (нет прав)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 403\", function () { pm.response.to.have.status(403); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 403\", function () { pm.expect(pm.response.json().error.code).to.eql(403); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/plots/{{plot2_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots",
+            "{{plot2_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Удаление участка — успешно",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/plots/{{plot2_id}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "plots",
+            "{{plot2_id}}"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{admin_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Выход из системы",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/logout",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user2_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Запрос с аннулированным токеном",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 401\", function () { pm.expect(pm.response.json().error.code).to.eql(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/profile",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "profile"
+          ]
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{user2_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Несуществующий маршрут",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 404\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Ответ в формате JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Тело содержит error.code = 404\", function () { pm.expect(pm.response.json().error.code).to.eql(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/unknown",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "unknown"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "host",
+      "value": "http://k-kizima.xn--80ahdri7a.site/api"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "user_token",
+      "value": ""
+    },
+    {
+      "key": "user2_token",
+      "value": ""
+    }
+  ]
+}
