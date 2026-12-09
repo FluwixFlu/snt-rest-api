@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход и регистрация — СНТ «Рябинка»</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="auth">
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-login" aria-controls="form-login" aria-selected="true">Вход</button>
+      <button type="button" role="tab" id="tab-reg" aria-controls="form-reg" aria-selected="false">Регистрация</button>
+    </div>
+
+    <form class="form" id="form-login" role="tabpanel" aria-labelledby="tab-login" novalidate>
+      <h1 style="font-size:28px">Вход в личный кабинет</h1>
+      <p class="alert ok" id="msg-login-ok" hidden></p>
+      <label class="field">Телефон
+        <input type="tel" name="phone" autocomplete="tel" placeholder="89111234567" required>
+      </label>
+      <label class="field">Пароль
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <p class="alert error" id="msg-login" role="alert" hidden></p>
+      <button type="submit" class="btn">Войти</button>
+      <p class="muted small" style="text-align:center">Члены правления входят здесь же — откроется панель правления.</p>
+    </form>
+
+    <form class="form" id="form-reg" role="tabpanel" aria-labelledby="tab-reg" novalidate hidden>
+      <h1 style="font-size:28px">Регистрация садовода</h1>
+      <div class="row">
+        <label class="field">Имя
+          <input type="text" name="first_name" autocomplete="given-name" required>
+        </label>
+        <label class="field">Фамилия
+          <input type="text" name="last_name" autocomplete="family-name" required>
+        </label>
+      </div>
+      <label class="field">Телефон
+        <input type="tel" name="phone" autocomplete="tel" placeholder="89111234567" required>
+        <span class="hint">От 10 до 15 цифр, можно со знаком +</span>
+      </label>
+      <label class="field">Серия и номер паспорта
+        <input type="text" name="document_number" inputmode="numeric" maxlength="10" placeholder="10 цифр без пробелов" required>
+      </label>
+      <label class="field">Пароль
+        <input type="password" name="password" autocomplete="new-password" required>
+        <span class="hint">Не короче 6 символов, только латинские буквы и цифры</span>
+      </label>
+      <p class="alert error" id="msg-reg" role="alert" hidden></p>
+      <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+  </div>
+
+  <aside>
+    <img src="static/img/garden.jpg" alt="Яблоня в саду" width="1200" height="800">
+    <h2 style="font-size:22px">Что есть в личном кабинете</h2>
+    <div class="feature"><b>Мои участки</b><br><span>Номер, площадь, кадастровый номер</span></div>
+    <div class="feature"><b>Взносы и задолженность</b><br><span>Начисления и отметка об оплате</span></div>
+    <div class="feature"><b>Показания счётчика</b><br><span>Передача и история показаний</span></div>
+    <div class="feature"><b>Обращения в правление</b><br><span>С файлом и ответом правления</span></div>
+    <p class="muted small">Участок привязывает к аккаунту правление после регистрации.</p>
+  </aside>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="static/app.js"></script>
+<script>
+(function () {
+  SNT.renderPublicHeader('login.html');
+  SNT.renderFooter();
+  if (SNT.isLogged()) { location.replace(SNT.homeLink()); return; }
+
+  var tabLogin = document.getElementById('tab-login');
+  var tabReg = document.getElementById('tab-reg');
+  var formLogin = document.getElementById('form-login');
+  var formReg = document.getElementById('form-reg');
+
+  function show(reg) {
+    tabLogin.setAttribute('aria-selected', String(!reg));
+    tabReg.setAttribute('aria-selected', String(reg));
+    formLogin.hidden = reg;
+    formReg.hidden = !reg;
+  }
+  tabLogin.addEventListener('click', function () { show(false); });
+  tabReg.addEventListener('click', function () { show(true); });
+  if (location.hash === '#register') show(true);
+
+  if (new URLSearchParams(location.search).get('expired')) {
+    var ok = document.getElementById('msg-login-ok');
+    ok.textContent = 'Сеанс завершён. Войдите снова.';
+    ok.hidden = false;
+  }
+
+  function data(form) {
+    var obj = {};
+    new FormData(form).forEach(function (v, k) { obj[k] = String(v).trim(); });
+    return obj;
+  }
+
+  function signIn(phone, password, msg, button) {
+    return SNT.api('POST', 'login', { phone: phone, password: password }).then(function (res) {
+      if (res.ok && res.data && res.data.data) {
+        SNT.login(res.data.data.token, res.data.data.role);
+        location.href = res.data.data.role === 'admin' ? 'admin.html' : 'cabinet.html';
+        return true;
+      }
+      msg.textContent = SNT.errorText(res);
+      msg.hidden = false;
+      button.disabled = false;
+      return false;
+    });
+  }
+
+  formLogin.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('msg-login');
+    var btn = formLogin.querySelector('button[type="submit"]');
+    var d = data(formLogin);
+    msg.hidden = true;
+    if (!d.phone || !d.password) { msg.textContent = 'Введите телефон и пароль.'; msg.hidden = false; return; }
+    btn.disabled = true;
+    signIn(d.phone, d.password, msg, btn);
+  });
+
+  formReg.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('msg-reg');
+    var btn = formReg.querySelector('button[type="submit"]');
+    var d = data(formReg);
+    msg.hidden = true;
+    SNT.clearFieldErrors(formReg);
+    btn.disabled = true;
+    SNT.api('POST', 'register', d).then(function (res) {
+      if (res.status === 204 || res.ok) {
+        return signIn(d.phone, d.password, msg, btn);
+      }
+      if (!SNT.showFieldErrors(formReg, res)) { msg.textContent = SNT.errorText(res); msg.hidden = false; }
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

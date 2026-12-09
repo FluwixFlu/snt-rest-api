@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новости и объявления — СНТ «Рябинка»</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<main class="wrap">
+  <div id="list-view">
+    <div class="page-head">
+      <h1>Новости и объявления</h1>
+      <p class="muted">Решения правления, собрания, ремонтные работы и важные объявления для садоводов.</p>
+    </div>
+    <div class="filters">
+      <div class="cats" id="cats" role="group" aria-label="Категории"></div>
+      <form class="row" id="search-form" role="search">
+        <label class="field">Поиск
+          <input type="search" name="search" id="search" placeholder="Например, дорога">
+        </label>
+        <label class="field">Сортировка
+          <select id="sort"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select>
+        </label>
+      </form>
+    </div>
+    <p class="muted small" id="count" aria-live="polite"></p>
+    <div class="news-list" id="list" style="margin-top:12px"></div>
+    <nav class="pager" id="pager" aria-label="Страницы"></nav>
+  </div>
+
+  <article class="article" id="article-view" hidden></article>
+</main>
+
+<footer id="site-footer"></footer>
+
+<script src="static/app.js"></script>
+<script>
+(function () {
+  SNT.renderPublicHeader('news.html');
+  SNT.renderFooter();
+
+  var PAGE = 5;
+  var params = new URLSearchParams(location.search);
+  var state = { category: null, search: '', sort: 'new', page: 0 };
+  var categories = [];
+
+  var listView = document.getElementById('list-view');
+  var articleView = document.getElementById('article-view');
+  var listEl = document.getElementById('list');
+  var countEl = document.getElementById('count');
+  var pagerEl = document.getElementById('pager');
+  var catsEl = document.getElementById('cats');
+
+  if (params.get('id')) { showArticle(params.get('id')); return; }
+
+  SNT.api('GET', 'categories').then(function (res) {
+    categories = (res.ok && res.data && res.data.data) || [];
+    var wanted = params.get('category');
+    var found = categories.filter(function (c) { return c.name === wanted; })[0];
+    if (found) state.category = found.id;
+    renderCats();
+    load();
+  });
+
+  function renderCats() {
+    var all = [{ id: null, name: 'Все' }].concat(categories);
+    catsEl.innerHTML = all.map(function (c) {
+      return '<button type="button" data-id="' + (c.id == null ? '' : c.id) + '" aria-pressed="' + (state.category === c.id) + '">' + SNT.esc(c.name) + '</button>';
+    }).join('');
+  }
+
+  catsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    state.category = b.dataset.id ? +b.dataset.id : null;
+    state.page = 0;
+    renderCats();
+    load();
+  });
+
+  var timer;
+  document.getElementById('search').addEventListener('input', function (e) {
+    clearTimeout(timer);
+    timer = setTimeout(function () { state.search = e.target.value.trim(); state.page = 0; load(); }, 300);
+  });
+  document.getElementById('search-form').addEventListener('submit', function (e) { e.preventDefault(); });
+  document.getElementById('sort').addEventListener('change', function (e) { state.sort = e.target.value; state.page = 0; load(); });
+
+  function load() {
+    var q = 'posts?limit=' + PAGE + '&offset=' + (state.page * PAGE) + '&sort=' + state.sort;
+    if (state.category) q += '&category_id=' + state.category;
+    if (state.search) q += '&search=' + encodeURIComponent(state.search);
+    listEl.innerHTML = '<p class="loading">Загружаем…</p>';
+    SNT.api('GET', q).then(function (res) {
+      if (!res.ok) { listEl.innerHTML = '<p class="alert error">' + SNT.esc(SNT.errorText(res)) + '</p>'; return; }
+      var posts = res.data.data || [];
+      var total = res.data.total || 0;
+      countEl.textContent = 'Найдено публикаций: ' + total;
+      listEl.innerHTML = posts.length ? posts.map(row).join('') : '<p class="empty card">Ничего не найдено. Попробуйте изменить запрос или категорию.</p>';
+      renderPager(Math.ceil(total / PAGE));
+    });
+  }
+
+  function row(p) {
+    var cat = p.category ? p.category.name : 'Новости';
+    return '<article class="news-row">' +
+      '<div class="pic" style="background-image:url(&quot;' + SNT.esc(SNT.postImage(p)) + '&quot;)"></div>' +
+      '<div class="body"><div class="meta"><span class="chip">' + SNT.esc(cat) + '</span><span class="date">' + SNT.dateLong(p.created_at) + '</span></div>' +
+      '<h2>' + SNT.esc(p.title) + '</h2><p>' + SNT.esc(p.text.length > 260 ? p.text.slice(0, 260) + '…' : p.text) + '</p>' +
+      '<a href="news.html?id=' + p.id + '" style="font-weight:600">Читать полностью →</a></div></article>';
+  }
+
+  function renderPager(pages) {
+    if (pages <= 1) { pagerEl.innerHTML = ''; return; }
+    var html = '<button type="button" data-p="' + (state.page - 1) + '"' + (state.page === 0 ? ' disabled' : '') + '>← Назад</button>';
+    for (var i = 0; i < pages; i++) {
+      html += '<button type="button" data-p="' + i + '"' + (i === state.page ? ' aria-current="page"' : '') + '>' + (i + 1) + '</button>';
+    }
+    html += '<button type="button" data-p="' + (state.page + 1) + '"' + (state.page >= pages - 1 ? ' disabled' : '') + '>Дальше →</button>';
+    pagerEl.innerHTML = html;
+  }
+
+  pagerEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    state.page = +b.dataset.p;
+    load();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function showArticle(id) {
+    listView.hidden = true;
+    articleView.hidden = false;
+    articleView.innerHTML = '<p class="loading">Загружаем…</p>';
+    SNT.api('GET', 'posts/' + encodeURIComponent(id)).then(function (res) {
+      if (!res.ok) {
+        articleView.innerHTML = '<h1>Публикация не найдена</h1><p><a href="news.html">← Ко всем новостям</a></p>';
+        return;
+      }
+      var p = res.data.data;
+      document.title = p.title + ' — СНТ «Рябинка»';
+      var cat = p.category ? p.category.name : 'Новости';
+      articleView.innerHTML = '<a href="news.html">← Ко всем новостям</a>' +
+        '<div class="news-row" style="border:none;background:none"><div class="meta" style="display:flex;gap:10px;align-items:center">' +
+        '<span class="chip">' + SNT.esc(cat) + '</span><span class="date">' + SNT.dateLong(p.created_at) + '</span></div></div>' +
+        '<h1>' + SNT.esc(p.title) + '</h1>' +
+        '<img class="cover" src="' + SNT.esc(SNT.postImage(p)) + '" alt="">' +
+        '<div class="text">' + SNT.esc(p.text) + '</div>' +
+        (p.author ? '<p class="muted small">Опубликовал: ' + SNT.esc(p.author) + '</p>' : '');
+    });
+  }
+})();
+</script>
+</body>
+</html>

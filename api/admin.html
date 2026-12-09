@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель правления — СНТ «Рябинка»</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<div class="wrap layout">
+  <nav class="sidenav" aria-label="Разделы панели">
+    <a href="#overview" class="active">Обзор</a>
+    <a href="#pay">Взносы</a>
+    <a href="#appeals">Обращения</a>
+    <a href="#users">Садоводы</a>
+    <a href="#plots">Участки</a>
+    <a href="#news">Новости</a>
+  </nav>
+
+  <main class="content">
+    <section id="overview">
+      <h1 style="font-size:28px;margin-bottom:16px">Обзор</h1>
+      <div class="kpis">
+        <div class="kpi"><span class="muted small">Садоводов</span><b id="k-users">—</b></div>
+        <div class="kpi"><span class="muted small">Участков</span><b id="k-plots">—</b></div>
+        <div class="kpi amber"><span class="small">Ждут подтверждения</span><b id="k-paid">—</b></div>
+        <div class="kpi blue"><span class="small">Новые обращения</span><b id="k-appeals">—</b></div>
+      </div>
+    </section>
+
+    <section class="card" id="pay" aria-labelledby="pay-title">
+      <div class="card-head"><h2 id="pay-title">Оплаты на подтверждение</h2></div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th scope="col">Участок</th><th scope="col">Взнос</th><th scope="col" class="num">Сумма</th><th scope="col">Оплачен</th><th scope="col"><span hidden>Действие</span></th></tr></thead>
+          <tbody id="paid-rows"><tr><td colspan="5" class="loading">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+      <form class="form" id="charge-form" novalidate style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft)">
+        <h3>Начислить взнос</h3>
+        <div class="row">
+          <label class="field">Участок<select name="plot_id" id="charge-plot"></select></label>
+          <label class="field">Вид взноса<select name="type"><option value="membership">Членский</option><option value="target">Целевой</option><option value="electricity">Электроэнергия</option></select></label>
+          <label class="field">Сумма, ₽<input type="number" name="amount" min="1" step="0.01" required></label>
+          <label class="field">Период<input type="month" name="period" id="charge-period" required></label>
+        </div>
+        <p class="alert error" id="charge-msg" role="alert" hidden></p>
+        <button type="submit" class="btn" style="align-self:flex-start">Начислить</button>
+      </form>
+    </section>
+
+    <section class="card" id="appeals" aria-labelledby="appeals-title" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card-head" style="margin:0">
+        <h2 id="appeals-title">Обращения</h2>
+        <label class="small muted" style="display:flex;align-items:center;gap:8px">Показать
+          <select class="input" id="appeal-filter" style="min-height:40px;width:auto">
+            <option value="open">Новые и в работе</option><option value="">Все</option><option value="closed">Закрытые</option>
+          </select>
+        </label>
+      </div>
+      <div id="appeal-list" style="display:flex;flex-direction:column;gap:12px"><p class="loading">Загрузка…</p></div>
+    </section>
+
+    <section class="card" id="users" aria-labelledby="users-title">
+      <div class="card-head" style="align-items:flex-end">
+        <h2 id="users-title">Садоводы</h2>
+        <label class="field" style="width:280px">Поиск по ФИО или телефону<input type="search" id="user-search"></label>
+      </div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th scope="col">ФИО</th><th scope="col">Телефон</th><th scope="col">Участки</th><th scope="col">Роль</th></tr></thead>
+          <tbody id="user-rows"><tr><td colspan="4" class="loading">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="plots" aria-labelledby="plots-title">
+      <div class="card-head"><h2 id="plots-title">Участки</h2></div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th scope="col">Номер</th><th scope="col" class="num">Площадь, сот.</th><th scope="col">Кадастровый номер</th><th scope="col">Владелец</th><th scope="col"><span hidden>Действие</span></th></tr></thead>
+          <tbody id="plot-rows"><tr><td colspan="5" class="loading">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+      <form class="form" id="plot-form" novalidate style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line-soft)">
+        <h3>Добавить участок</h3>
+        <div class="row">
+          <label class="field">Номер<input type="text" name="number" maxlength="10" required></label>
+          <label class="field">Площадь, сотки<input type="number" name="area" min="0.01" step="0.01" required></label>
+          <label class="field">Кадастровый номер<input type="text" name="cadastral_number" placeholder="50:12:0012345:123"></label>
+          <label class="field">Владелец<select name="user_id" id="plot-owner"></select></label>
+        </div>
+        <p class="alert error" id="plot-msg" role="alert" hidden></p>
+        <button type="submit" class="btn" style="align-self:flex-start">Добавить участок</button>
+      </form>
+    </section>
+
+    <section class="card" id="news" aria-labelledby="news-title">
+      <form class="form" id="post-form" novalidate>
+        <h2 id="news-title">Новая публикация</h2>
+        <div class="row">
+          <label class="field" style="flex:999 1 320px">Заголовок<input type="text" name="title" maxlength="200" required></label>
+          <label class="field">Категория<select name="category_id" id="post-cat"></select></label>
+        </div>
+        <label class="field">Текст<textarea name="text" rows="5" required></textarea></label>
+        <div class="row" style="align-items:flex-end;justify-content:space-between">
+          <label class="field">Изображение<input type="file" name="image" accept="image/jpeg,image/png"><span class="hint">JPG или PNG до 2 МБ. Без картинки будет фото по категории.</span></label>
+          <button type="submit" class="btn" style="flex:0 0 auto">Опубликовать</button>
+        </div>
+        <p class="alert error" id="post-msg" role="alert" hidden></p>
+      </form>
+      <h3 style="margin:28px 0 12px">Последние публикации</h3>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th scope="col">Дата</th><th scope="col">Заголовок</th><th scope="col">Категория</th><th scope="col"><span hidden>Действие</span></th></tr></thead>
+          <tbody id="post-rows"><tr><td colspan="4" class="loading">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="static/app.js"></script>
+<script>
+(function () {
+  if (!SNT.requireLogin(true)) return;
+  SNT.renderPrivateHeader('Панель правления', true);
+  SNT.renderFooter();
+  SNT.trackSidenav();
+
+  var esc = SNT.esc;
+  var users = [];
+  var plots = [];
+  var appeals = [];
+
+  function fail(res) { SNT.toast(SNT.errorText(res)); }
+
+  function submitForm(form, msgId, method, path, body, done) {
+    var msg = document.getElementById(msgId);
+    var btn = form.querySelector('button[type="submit"]');
+    msg.hidden = true;
+    SNT.clearFieldErrors(form);
+    btn.disabled = true;
+    SNT.api(method, path, body).then(function (res) {
+      btn.disabled = false;
+      if (res.ok) { done(res); return; }
+      if (!SNT.showFieldErrors(form, res)) { msg.textContent = SNT.errorText(res); msg.hidden = false; }
+    });
+  }
+
+  SNT.api('GET', 'profile').then(function (res) { if (res.ok) SNT.setHeaderUser(res.data.data); });
+
+  /* Взносы */
+  function loadPaid() {
+    SNT.api('GET', 'payments?status=paid').then(function (res) {
+      if (!res.ok) return;
+      var list = res.data.data || [];
+      document.getElementById('k-paid').textContent = list.length;
+      var tbody = document.getElementById('paid-rows');
+      tbody.innerHTML = list.length ? list.map(function (p) {
+        return '<tr><td>№ ' + esc(p.plot ? p.plot.number : '—') + '</td><td>' + esc(SNT.PAYMENT_TYPES[p.type] || p.type) + ', ' + esc(p.period) + '</td>' +
+          '<td class="num">' + SNT.money(p.amount) + '</td><td>' + SNT.dateShort(p.paid_at) + '</td>' +
+          '<td><button type="button" class="btn sm" data-confirm="' + p.id + '">Подтвердить</button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">Нет оплат, ожидающих подтверждения</td></tr>';
+    });
+  }
+
+  document.getElementById('paid-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-confirm]');
+    if (!b) return;
+    b.disabled = true;
+    SNT.api('PATCH', 'payments/' + b.dataset.confirm + '/confirm').then(function (res) {
+      if (res.ok) { SNT.toast('Оплата подтверждена'); loadPaid(); } else { fail(res); b.disabled = false; }
+    });
+  });
+
+  var now = new Date();
+  document.getElementById('charge-period').value = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+  document.getElementById('charge-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    submitForm(f, 'charge-msg', 'POST', 'payments', {
+      plot_id: f.plot_id.value, type: f.type.value, amount: f.amount.value, period: f.period.value
+    }, function () { f.amount.value = ''; SNT.toast('Взнос начислен'); });
+  });
+
+  /* Обращения */
+  function loadAppeals() {
+    SNT.api('GET', 'appeals').then(function (res) {
+      if (!res.ok) return;
+      appeals = res.data.data || [];
+      document.getElementById('k-appeals').textContent = appeals.filter(function (a) { return a.status === 'new'; }).length;
+      renderAppeals();
+    });
+  }
+
+  function renderAppeals() {
+    var filter = document.getElementById('appeal-filter').value;
+    var list = appeals.filter(function (a) {
+      return filter === 'open' ? a.status !== 'closed' : (!filter || a.status === filter);
+    });
+    var el = document.getElementById('appeal-list');
+    if (!list.length) { el.innerHTML = '<p class="empty">Обращений нет</p>'; return; }
+    el.innerHTML = list.map(function (a) {
+      var st = SNT.APPEAL_STATUS[a.status] || [a.status, 'gray'];
+      var opts = Object.keys(SNT.APPEAL_STATUS).map(function (k) {
+        return '<option value="' + k + '"' + (k === a.status ? ' selected' : '') + '>' + SNT.APPEAL_STATUS[k][0] + '</option>';
+      }).join('');
+      return '<form class="appeal" data-id="' + a.id + '" novalidate>' +
+        '<div class="top"><b>' + esc(a.title) + '</b><span class="chip ' + st[1] + '">' + st[0] + '</span></div>' +
+        '<span class="date">' + esc(a.user || '') + ' · ' + SNT.dateShort(a.created_at) +
+        (a.file ? ' · <a href="' + esc(a.file) + '" target="_blank" rel="noopener">вложение</a>' : '') + '</span>' +
+        '<p class="small" style="color:#3C4B41;white-space:pre-line">' + esc(a.text) + '</p>' +
+        '<div class="row"><label class="field" style="flex:0 1 200px">Статус<select name="status">' + opts + '</select></label>' +
+        '<label class="field" style="flex:999 1 300px">Ответ садоводу<textarea name="answer" rows="2" placeholder="Обязателен при закрытии обращения">' + esc(a.answer || '') + '</textarea></label></div>' +
+        '<p class="alert error" role="alert" hidden></p>' +
+        '<button type="submit" class="btn sm" style="align-self:flex-start">Сохранить</button></form>';
+    }).join('');
+  }
+
+  document.getElementById('appeal-filter').addEventListener('change', renderAppeals);
+  document.getElementById('appeal-list').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var msg = f.querySelector('.alert');
+    var btn = f.querySelector('button[type="submit"]');
+    msg.hidden = true;
+    SNT.clearFieldErrors(f);
+    btn.disabled = true;
+    SNT.api('PATCH', 'appeals/' + f.dataset.id, { status: f.status.value, answer: f.answer.value.trim() }).then(function (res) {
+      btn.disabled = false;
+      if (res.ok) { SNT.toast('Ответ сохранён'); loadAppeals(); return; }
+      if (!SNT.showFieldErrors(f, res)) { msg.textContent = SNT.errorText(res); msg.hidden = false; }
+    });
+  });
+
+  /* Садоводы */
+  function loadUsers(search) {
+    return SNT.api('GET', 'users' + (search ? '?search=' + encodeURIComponent(search) : '')).then(function (res) {
+      if (!res.ok) return;
+      var list = res.data.data || [];
+      if (!search) {
+        users = list;
+        document.getElementById('k-users').textContent = list.filter(function (u) { return u.role === 'user'; }).length;
+        document.getElementById('plot-owner').innerHTML = '<option value="">— без владельца —</option>' + users.map(function (u) {
+          return '<option value="' + u.id + '">' + esc(u.last_name + ' ' + u.first_name) + ', ' + esc(u.phone) + '</option>';
+        }).join('');
+      }
+      renderUsers(list);
+    });
+  }
+
+  function renderUsers(list) {
+    var tbody = document.getElementById('user-rows');
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">Никого не нашли</td></tr>'; return; }
+    tbody.innerHTML = list.map(function (u) {
+      var own = plots.filter(function (p) { return p.owner && p.owner.id === u.id; }).map(function (p) { return '№ ' + esc(p.number); });
+      var name = u.last_name + ' ' + u.first_name;
+      return '<tr><td>' + esc(name) + '</td><td>' + esc(u.phone) + '</td><td>' + (own.join(', ') || '—') + '</td>' +
+        '<td><select class="input" style="min-height:40px;width:auto" data-role="' + u.id + '" aria-label="Роль: ' + esc(name) + '">' +
+        '<option value="user"' + (u.role === 'user' ? ' selected' : '') + '>Садовод</option>' +
+        '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Правление</option></select></td></tr>';
+    }).join('');
+  }
+
+  var searchTimer;
+  document.getElementById('user-search').addEventListener('input', function (e) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { loadUsers(e.target.value.trim()); }, 300);
+  });
+  document.getElementById('user-rows').addEventListener('change', function (e) {
+    var s = e.target.closest('[data-role]');
+    if (!s) return;
+    var prev = s.value === 'admin' ? 'user' : 'admin';
+    if (!confirm(s.value === 'admin' ? 'Дать этому пользователю права правления?' : 'Снять с пользователя права правления?')) { s.value = prev; return; }
+    SNT.api('PATCH', 'users/' + s.dataset.role + '/role', { role: s.value }).then(function (res) {
+      if (res.ok) SNT.toast('Роль изменена'); else { fail(res); s.value = prev; }
+    });
+  });
+
+  /* Участки */
+  function loadPlots() {
+    return SNT.api('GET', 'plots').then(function (res) {
+      if (!res.ok) return;
+      plots = res.data.data || [];
+      document.getElementById('k-plots').textContent = plots.length;
+      document.getElementById('charge-plot').innerHTML = plots.length ? plots.map(function (p) {
+        return '<option value="' + p.id + '">№ ' + esc(p.number) + (p.owner ? ' — ' + esc(p.owner.name) : '') + '</option>';
+      }).join('') : '<option value="">Нет участков</option>';
+      var tbody = document.getElementById('plot-rows');
+      tbody.innerHTML = plots.length ? plots.map(function (p) {
+        return '<tr><td>№ ' + esc(p.number) + '</td><td class="num">' + SNT.number(p.area) + '</td><td>' + esc(p.cadastral_number || '—') + '</td>' +
+          '<td>' + (p.owner ? esc(p.owner.name) : '<span class="muted">не привязан</span>') + '</td>' +
+          '<td><button type="button" class="btn danger sm" data-del-plot="' + p.id + '">Удалить</button></td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">Участков пока нет</td></tr>';
+    });
+  }
+
+  document.getElementById('plot-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del-plot]');
+    if (!b) return;
+    var p = plots.filter(function (x) { return String(x.id) === b.dataset.delPlot; })[0];
+    if (!p || !confirm('Удалить участок № ' + p.number + '? Вместе с ним удалятся его начисления и показания.')) return;
+    SNT.api('DELETE', 'plots/' + p.id).then(function (res) {
+      if (res.ok) { SNT.toast('Участок удалён'); refreshPlotsAndUsers(); } else fail(res);
+    });
+  });
+
+  document.getElementById('plot-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var body = { number: f.number.value.trim(), area: f.area.value };
+    if (f.cadastral_number.value.trim()) body.cadastral_number = f.cadastral_number.value.trim();
+    if (f.user_id.value) body.user_id = f.user_id.value;
+    submitForm(f, 'plot-msg', 'POST', 'plots', body, function () { f.reset(); SNT.toast('Участок добавлен'); refreshPlotsAndUsers(); });
+  });
+
+  function refreshPlotsAndUsers() { loadPlots().then(function () { loadUsers(document.getElementById('user-search').value.trim()); }); }
+
+  /* Новости */
+  function loadPosts() {
+    SNT.api('GET', 'posts?limit=8').then(function (res) {
+      if (!res.ok) return;
+      var list = res.data.data || [];
+      document.getElementById('post-rows').innerHTML = list.length ? list.map(function (p) {
+        return '<tr><td>' + SNT.dateShort(p.created_at) + '</td><td><a href="news.html?id=' + p.id + '">' + esc(p.title) + '</a></td>' +
+          '<td>' + esc(p.category ? p.category.name : '—') + '</td>' +
+          '<td><button type="button" class="btn danger sm" data-del-post="' + p.id + '">Удалить</button></td></tr>';
+      }).join('') : '<tr><td colspan="4" class="empty">Публикаций нет</td></tr>';
+    });
+  }
+
+  document.getElementById('post-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del-post]');
+    if (!b || !confirm('Удалить публикацию? Её нельзя будет восстановить.')) return;
+    SNT.api('DELETE', 'posts/' + b.dataset.delPost).then(function (res) {
+      if (res.ok) { SNT.toast('Публикация удалена'); loadPosts(); } else fail(res);
+    });
+  });
+
+  SNT.api('GET', 'categories').then(function (res) {
+    var cats = (res.ok && res.data && res.data.data) || [];
+    document.getElementById('post-cat').innerHTML = cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('');
+  });
+
+  document.getElementById('post-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var fd = new FormData(f);
+    if (!f.image.files.length) fd.delete('image');
+    submitForm(f, 'post-msg', 'POST', 'posts', fd, function () { f.reset(); SNT.toast('Публикация размещена на сайте'); loadPosts(); });
+  });
+
+  loadPlots().then(function () { loadUsers(''); });
+  loadPaid();
+  loadAppeals();
+  loadPosts();
+})();
+</script>
+</body>
+</html>

@@ -77,6 +77,7 @@ $config = [
             'rules' => [
                 // Корень API — описание сервиса
                 'GET ' => 'site/index',
+                'GET docs' => 'site/docs',
                 // Пользователи
                 'POST register' => 'user/create',
                 'POST login' => 'user/login',

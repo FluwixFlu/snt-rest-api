@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет — СНТ «Рябинка»</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/site.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<div class="wrap layout">
+  <nav class="sidenav" aria-label="Разделы кабинета">
+    <a href="#profile" class="active">Профиль и участки</a>
+    <a href="#payments">Взносы</a>
+    <a href="#readings">Показания счётчика</a>
+    <a href="#appeals">Обращения</a>
+    <a href="news.html">Новости СНТ</a>
+  </nav>
+
+  <main class="content">
+    <section id="profile" class="split" style="padding:0">
+      <div class="card wide" style="display:flex;flex-wrap:wrap;gap:20px;align-items:center">
+        <div class="avatar" id="ava" aria-hidden="true"></div>
+        <div style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">
+          <h1 style="font-size:24px" id="user-name">Загрузка…</h1>
+          <span class="muted" id="user-meta"></span>
+          <form id="photo-form" style="margin-top:8px">
+            <label class="field" style="display:inline-flex">
+              <span class="btn light sm" style="align-self:flex-start">Загрузить фото</span>
+              <input type="file" name="photo" accept="image/jpeg,image/png" style="position:absolute;width:1px;height:1px;opacity:0">
+            </label>
+            <span class="hint muted small">JPG или PNG до 2 МБ</span>
+          </form>
+        </div>
+      </div>
+      <div class="debt" id="debt">
+        <span style="font-size:14px;font-weight:600">Задолженность</span>
+        <b id="debt-sum">—</b>
+        <a href="#payments" id="debt-link" style="font-weight:600;font-size:15px;color:inherit"></a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="plots-title">
+      <h2 id="plots-title" style="margin-bottom:16px">Мои участки</h2>
+      <div class="plots" id="plots"><p class="loading">Загрузка…</p></div>
+    </section>
+
+    <section class="card" id="payments" aria-labelledby="pay-title">
+      <div class="card-head">
+        <h2 id="pay-title">Взносы</h2>
+        <label class="small muted" style="display:flex;align-items:center;gap:8px">Статус
+          <select class="input" id="pay-filter" style="min-height:40px;width:auto">
+            <option value="">Все</option><option value="new">Не оплачены</option><option value="paid">Оплачены</option><option value="confirmed">Подтверждены</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th scope="col">Период</th><th scope="col">Вид</th><th scope="col">Участок</th><th scope="col" class="num">Сумма</th><th scope="col">Статус</th><th scope="col"><span hidden>Действие</span></th></tr></thead>
+          <tbody id="pay-rows"><tr><td colspan="6" class="loading">Загрузка…</td></tr></tbody>
+        </table>
+      </div>
+      <p class="muted small" style="margin-top:12px">Оплатите по <a href="about.html#fees">реквизитам товарищества</a> и нажмите «Оплатить» — казначей подтвердит платёж.</p>
+    </section>
+
+    <section id="readings" class="split" style="padding:0">
+      <form class="card form" id="reading-form" novalidate style="flex:1 1 300px">
+        <h2>Передать показания</h2>
+        <label class="field">Участок<select name="plot_id" id="reading-plot"></select></label>
+        <label class="field">Дата<input type="date" name="reading_date" id="reading-date" required></label>
+        <label class="field">Показание, кВт·ч<input type="number" name="value" min="0" step="0.01" id="reading-value" required></label>
+        <p class="alert error" id="reading-msg" role="alert" hidden></p>
+        <button type="submit" class="btn">Отправить</button>
+      </form>
+      <div class="card wide" style="min-width:0">
+        <h2 style="margin-bottom:16px">История показаний</h2>
+        <div class="table-wrap">
+          <table class="t">
+            <thead><tr><th scope="col">Дата</th><th scope="col">Участок</th><th scope="col" class="num">Показание</th><th scope="col" class="num">Расход</th></tr></thead>
+            <tbody id="reading-rows"><tr><td colspan="4" class="loading">Загрузка…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="appeals" class="split" style="padding:0">
+      <form class="card form" id="appeal-form" novalidate style="flex:1 1 300px">
+        <h2>Новое обращение</h2>
+        <label class="field">Тема<input type="text" name="title" maxlength="200" required></label>
+        <label class="field">Текст<textarea name="text" rows="4" maxlength="5000" required></textarea></label>
+        <label class="field">Файл<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.docx"><span class="hint">PDF, JPG, PNG, DOCX до 5 МБ, необязательно</span></label>
+        <p class="alert error" id="appeal-msg" role="alert" hidden></p>
+        <button type="submit" class="btn">Отправить в правление</button>
+      </form>
+      <div class="card wide" style="min-width:0;display:flex;flex-direction:column;gap:12px">
+        <h2>Мои обращения</h2>
+        <div id="appeal-list" style="display:flex;flex-direction:column;gap:12px"><p class="loading">Загрузка…</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer id="site-footer"></footer>
+
+<script src="static/app.js"></script>
+<script>
+(function () {
+  if (!SNT.requireLogin(false)) return;
+  SNT.renderPrivateHeader('Личный кабинет садовода', false);
+  SNT.renderFooter();
+  SNT.trackSidenav();
+
+  var esc = SNT.esc;
+  var profile = null;
+  var payments = [];
+
+  function loadProfile() {
+    return SNT.api('GET', 'profile').then(function (res) {
+      if (!res.ok) return;
+      profile = res.data.data;
+      if (profile.role === 'admin') {
+        var meta = document.getElementById('user-meta');
+        meta.innerHTML = esc(profile.phone) + ' · член правления · <a href="admin.html">панель правления</a>';
+      } else {
+        document.getElementById('user-meta').textContent = profile.phone + ' · садовод';
+      }
+      document.getElementById('user-name').textContent = profile.first_name + ' ' + profile.last_name;
+      SNT.setAvatar(document.getElementById('ava'), profile);
+      SNT.setHeaderUser(profile);
+      renderPlots(profile.plots || []);
+    });
+  }
+
+  function renderPlots(plots) {
+    var el = document.getElementById('plots');
+    var select = document.getElementById('reading-plot');
+    if (!plots.length) {
+      el.innerHTML = '<div class="plot" style="border-style:dashed;color:var(--muted)">Участок пока не привязан. Обратитесь в правление — после проверки документов участок появится здесь.</div>';
+      select.innerHTML = '<option value="">Нет участков</option>';
+      select.disabled = true;
+      return;
+    }
+    el.innerHTML = plots.map(function (p) {
+      return '<div class="plot"><b>Участок № ' + esc(p.number) + '</b>' +
+        '<span class="muted small">' + SNT.number(p.area) + ' сотки</span>' +
+        '<span class="muted small">Кадастровый № ' + esc(p.cadastral_number || '—') + '</span></div>';
+    }).join('');
+    select.innerHTML = plots.map(function (p) { return '<option value="' + p.id + '">№ ' + esc(p.number) + '</option>'; }).join('');
+  }
+
+  /* Взносы */
+  function loadPayments() {
+    return SNT.api('GET', 'payments').then(function (res) {
+      if (!res.ok) return;
+      payments = res.data.data || [];
+      var debt = res.data.debt || 0;
+      var unpaid = payments.filter(function (p) { return p.status === 'new'; }).length;
+      var box = document.getElementById('debt');
+      box.classList.toggle('zero', debt <= 0);
+      document.getElementById('debt-sum').textContent = SNT.money(debt);
+      document.getElementById('debt-link').textContent = unpaid ? plural(unpaid, 'неоплаченное начисление', 'неоплаченных начисления', 'неоплаченных начислений') + ' →' : 'Задолженности нет';
+      renderPayments();
+    });
+  }
+
+  function plural(n, one, few, many) {
+    var m10 = n % 10, m100 = n % 100;
+    var w = m10 === 1 && m100 !== 11 ? one : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many);
+    return n + ' ' + w;
+  }
+
+  function renderPayments() {
+    var filter = document.getElementById('pay-filter').value;
+    var rows = payments.filter(function (p) { return !filter || p.status === filter; });
+    var tbody = document.getElementById('pay-rows');
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">Начислений нет</td></tr>'; return; }
+    tbody.innerHTML = rows.map(function (p) {
+      var st = SNT.PAYMENT_STATUS[p.status] || [p.status, 'gray'];
+      var action = '';
+      if (p.status === 'new') action = '<button type="button" class="btn sm" data-pay="' + p.id + '">Оплатить</button>';
+      else if (p.status === 'paid') action = '<span class="muted small">ждёт подтверждения</span>';
+      return '<tr><td>' + esc(p.period) + '</td><td>' + esc(SNT.PAYMENT_TYPES[p.type] || p.type) + '</td>' +
+        '<td>№ ' + esc(p.plot ? p.plot.number : '—') + '</td><td class="num">' + SNT.money(p.amount) + '</td>' +
+        '<td><span class="chip ' + st[1] + '">' + st[0] + '</span></td><td>' + action + '</td></tr>';
+    }).join('');
+  }
+
+  document.getElementById('pay-filter').addEventListener('change', renderPayments);
+  document.getElementById('pay-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pay]');
+    if (!b) return;
+    var p = payments.filter(function (x) { return String(x.id) === b.dataset.pay; })[0];
+    if (!p || !confirm('Отметить взнос «' + (SNT.PAYMENT_TYPES[p.type] || p.type) + '» за ' + p.period + ' на сумму ' + SNT.money(p.amount) + ' как оплаченный?')) return;
+    b.disabled = true;
+    SNT.api('PATCH', 'payments/' + p.id + '/pay').then(function (res) {
+      if (res.ok) { SNT.toast('Оплата отмечена. Казначей подтвердит её после поступления средств.'); loadPayments(); }
+      else { SNT.toast(SNT.errorText(res)); b.disabled = false; }
+    });
+  });
+
+  /* Показания */
+  function loadReadings() {
+    return SNT.api('GET', 'readings').then(function (res) {
+      if (!res.ok) return;
+      var list = res.data.data || [];
+      var tbody = document.getElementById('reading-rows');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty">Показаний ещё нет</td></tr>'; return; }
+      // Расход — разница с предыдущим показанием того же участка
+      var prev = {};
+      var diff = {};
+      list.slice().reverse().forEach(function (r) {
+        var key = r.plot ? r.plot.id : 0;
+        if (prev[key] != null) diff[r.id] = r.value - prev[key];
+        prev[key] = r.value;
+      });
+      tbody.innerHTML = list.map(function (r) {
+        var d = diff[r.id];
+        return '<tr><td>' + SNT.dateShort(r.reading_date) + '</td><td>№ ' + esc(r.plot ? r.plot.number : '—') + '</td>' +
+          '<td class="num">' + SNT.number(r.value) + '</td><td class="num">' + (d != null ? '+' + SNT.number(d) + ' кВт·ч' : '—') + '</td></tr>';
+      }).join('');
+    });
+  }
+
+  document.getElementById('reading-date').value = SNT.today();
+  document.getElementById('reading-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = e.target;
+    var msg = document.getElementById('reading-msg');
+    var btn = form.querySelector('button[type="submit"]');
+    msg.hidden = true;
+    SNT.clearFieldErrors(form);
+    btn.disabled = true;
+    SNT.api('POST', 'readings', {
+      plot_id: form.plot_id.value,
+      reading_date: form.reading_date.value,
+      value: form.value.value
+    }).then(function (res) {
+      btn.disabled = false;
+      if (res.ok) { form.value.value = ''; SNT.toast('Показания приняты'); loadReadings(); return; }
+      if (!SNT.showFieldErrors(form, res)) { msg.textContent = SNT.errorText(res); msg.hidden = false; }
+    });
+  });
+
+  /* Обращения */
+  function loadAppeals() {
+    return SNT.api('GET', 'appeals').then(function (res) {
+      if (!res.ok) return;
+      var list = res.data.data || [];
+      var el = document.getElementById('appeal-list');
+      if (!list.length) { el.innerHTML = '<p class="empty">Вы ещё не писали в правление.</p>'; return; }
+      el.innerHTML = list.map(function (a) {
+        var st = SNT.APPEAL_STATUS[a.status] || [a.status, 'gray'];
+        return '<div class="appeal"><div class="top"><b>' + esc(a.title) + '</b><span class="chip ' + st[1] + '">' + st[0] + '</span></div>' +
+          '<span class="date">' + SNT.dateShort(a.created_at) + (a.file ? ' · <a href="' + esc(a.file) + '" target="_blank" rel="noopener">вложение</a>' : ' · без вложений') + '</span>' +
+          '<p class="small" style="color:#3C4B41;white-space:pre-line">' + esc(a.text) + '</p>' +
+          (a.answer ? '<div class="answer"><b>Ответ правления:</b> ' + esc(a.answer) + '</div>' : '') +
+          (a.status === 'new' ? '<button type="button" class="btn danger sm" style="align-self:flex-start" data-del="' + a.id + '">Отозвать</button>' : '') +
+          '</div>';
+      }).join('');
+    });
+  }
+
+  document.getElementById('appeal-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del]');
+    if (!b || !confirm('Отозвать обращение? Его нельзя будет восстановить.')) return;
+    SNT.api('DELETE', 'appeals/' + b.dataset.del).then(function (res) {
+      if (res.ok) { SNT.toast('Обращение отозвано'); loadAppeals(); } else SNT.toast(SNT.errorText(res));
+    });
+  });
+
+  document.getElementById('appeal-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var form = e.target;
+    var msg = document.getElementById('appeal-msg');
+    var btn = form.querySelector('button[type="submit"]');
+    msg.hidden = true;
+    SNT.clearFieldErrors(form);
+    var fd = new FormData(form);
+    if (!form.file.files.length) fd.delete('file');
+    btn.disabled = true;
+    SNT.api('POST', 'appeals', fd).then(function (res) {
+      btn.disabled = false;
+      if (res.ok) { form.reset(); SNT.toast('Обращение отправлено в правление'); loadAppeals(); return; }
+      if (!SNT.showFieldErrors(form, res)) { msg.textContent = SNT.errorText(res); msg.hidden = false; }
+    });
+  });
+
+  /* Фото профиля */
+  document.querySelector('#photo-form input[type="file"]').addEventListener('change', function (e) {
+    if (!e.target.files.length) return;
+    var fd = new FormData();
+    fd.append('photo', e.target.files[0]);
+    SNT.api('POST', 'profile/photo', fd).then(function (res) {
+      e.target.value = '';
+      if (res.ok) { SNT.toast('Фото обновлено'); loadProfile(); } else SNT.toast(SNT.errorText(res));
+    });
+  });
+
+  loadProfile();
+  loadPayments();
+  loadReadings();
+  loadAppeals();
+})();
+</script>
+</body>
+</html>

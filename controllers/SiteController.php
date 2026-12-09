@@ -85,17 +85,17 @@ class SiteController extends FunctionController
         ];
     }
 
-    /** GET / и GET /api/ — информация о сервисе */
+    /**
+     * GET / и GET /api/ — браузер получает главную страницу сайта (api/home.html),
+     * остальные клиенты — JSON-описание сервиса
+     */
     public function actionIndex()
     {
         $base = Url::to('@web', true);
         $accept = Yii::$app->request->headers->get('Accept', '');
         if (stripos($accept, 'text/html') !== false) {
-            $response = Yii::$app->response;
-            $response->format = Response::FORMAT_HTML;
-            $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
-            $response->data = $this->renderHtml($base);
-            return $response;
+            $site = Yii::getAlias('@webroot') . '/home.html';
+            return $this->html(is_file($site) ? file_get_contents($site) : $this->renderHtml($base));
         }
 
         $resources = [];
@@ -112,6 +112,21 @@ class SiteController extends FunctionController
             'resources' => $resources,
             'source' => self::SOURCE,
         ]]);
+    }
+
+    /** GET /api/docs — оформленная страница со списком ресурсов API */
+    public function actionDocs()
+    {
+        return $this->html($this->renderHtml(Url::to('@web', true)));
+    }
+
+    private function html($content)
+    {
+        $response = Yii::$app->response;
+        $response->format = Response::FORMAT_HTML;
+        $response->headers->set('Content-Type', 'text/html; charset=UTF-8');
+        $response->data = $content;
+        return $response;
     }
 
     /** Сводка по базе данных; null — если база недоступна */
